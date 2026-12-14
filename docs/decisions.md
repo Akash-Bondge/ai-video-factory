@@ -1,0 +1,109 @@
+# Decision Log
+
+Decisions that change or clarify the [v3 requirements](requirements-v3.md). Newest last. Each entry records what was decided, why, and who approved it.
+
+---
+
+## D-001 — Phase 0 environment findings (2026-12-14)
+
+- **Machine:** MacBook Pro 16" 2019 (MacBookPro16,1), Intel Core i7-9750H (6 cores), 16 GB RAM, AMD Radeon Pro 5300M 4 GB + Intel UHD 630, macOS 26.7.1.
+- **Disk:** ~392 GB free on the internal 500 GB SSD. No external drive. Time Machine not configured.
+- **Installed:** Node 24, npm 11, pnpm 10, Git 2.50, GitHub CLI, Claude Code, Ollama (llama3.2), Xcode Command Line Tools, system Python 3.9.6.
+- **Missing:** Homebrew, FFmpeg, Docker runtime, Supabase CLI, modern Python.
+- **Consequence:** Intel Mac with no CUDA and no Apple Silicon. Local video and image generation are not practical, so hosted providers will be needed from Phase 4. Whisper, local TTS and FFmpeg run on CPU.
+
+## D-002 — Edits to the v3 roadmap (approved 2026-12-14)
+
+1. **New step: "Reference Analysis & Provider Selection"**, between Phase 3 and Phase 4. Analyse the reference videos, draft the Style Profile, test 2–3 candidate providers on one sample scene, then choose on quality, cost and licence terms.
+2. **Phase 2 is manual only.** Ideas, research records, scripts and scene breakdown are typed and edited by hand. No AI text model is connected in Phase 2. (The "Phase 2's AI-assisted integrations" wording in v3 §18 refers to a later, separately approved step.)
+3. *(Superseded by D-009: Supabase Cloud, not local Docker.)* **Rule 8 is clarified** as: no AI or paid API calls, and no external calls made by the application during the foundation phase. Phase 1 runs against **local Supabase in Docker**, so login works offline and nothing leaves the Mac.
+4. **Phase 1 is split into checkpoints** 1a–1d (see [phase-1-plan.md](phase-1-plan.md)). Each checkpoint ends with a short demo and a status report.
+5. **Storyboards and style profiles in Phase 1 are manual basics.** Phase 3 adds production detail.
+6. **Storage warnings:** warning below 50 GB free, critical below 20 GB free (configurable).
+
+## D-003 — Container runtime: ~~Colima~~ ~~Docker Desktop~~ none (superseded by D-009)
+
+*Originally:* Colima with the Docker CLI, installed through Homebrew. *Superseded by D-008:* Homebrew no longer installs on Intel Macs, and Colima/Lima without a package manager means extra moving parts.
+
+Use **Docker Desktop for Mac (Intel chip)**, which bundles the Docker CLI, to run local Supabase. Free for personal use. Memory capped at 4 GB in its settings to protect the 16 GB of RAM. Project code doesn't depend on which Docker runtime is used.
+
+## D-004 — Python toolchain: uv + Python 3.12 (approved with Phase 1)
+
+The system Python (3.9.6) stays untouched. `uv` manages a project-local Python 3.12 and the virtual environment.
+
+## D-005 — Public GitHub repository (approved 2026-12-14)
+
+**Overrides v3 §16 ("Use a private GitHub repository").** The repository `Akash-Bondge/ai-video-factory` will be public.
+
+Mitigations, all mandatory:
+- A strict `.gitignore` covering secrets, media, generated assets, backups and dumps.
+- GitHub secret scanning and push protection enabled on the repository.
+- Only `.env.example` with placeholder values is committed.
+- Creative content (scripts, prompts, style profiles, characters) lives in the database and the asset folder, never in the repo.
+- Staged files are checked before every push.
+
+The repository can be made private at any time in GitHub settings.
+
+## D-006 — Accounts and identity (2026-12-14)
+
+All services (GitHub, Supabase, Google AI Studio, Google Cloud, Figma, YouTube) use the owner's personal accounts, kept apart from the work identity on this Mac. Git commits in this repo use the personal GitHub noreply address, set per repository rather than globally.
+
+## D-007 — Background jobs in Postgres (proposed with Phase 1 plan)
+
+Jobs are stored in a Postgres `jobs` table and claimed by a single Python worker using `SELECT … FOR UPDATE SKIP LOCKED`, with a lease/heartbeat for crash recovery and an idempotency key to prevent duplicates. No Redis, Celery or other broker. This keeps the system to one durable store that is already backed up.
+
+## D-008 — No package manager; official installers (approved 2026-12-14)
+
+Homebrew 7.0 (September 2026) moved Intel Macs to its lowest support tier, and its installer refuses to run on this Mac. Homebrew plans to drop Intel completely in September 2027. MacPorts still works but often compiles from source on Intel with macOS 26.
+
+The roadmap is unchanged; only the installation method changes:
+
+| Tool | Source | Location |
+|---|---|---|
+| Docker Desktop (Intel) | docker.com installer, run by the owner | /Applications |
+| uv | Astral's official standalone installer | `~/.local/bin` (no admin rights) |
+| Python 3.12 | `uv python install` | uv-managed, system Python untouched |
+| Supabase CLI | npm package `supabase` as a project dev dependency | `node_modules/` (project only) |
+| FFmpeg | To be decided at checkpoint 1b (an official ffmpeg.org-linked Intel build) | `~/.local/bin` |
+
+macOS 26 is the last macOS for Intel Macs. The application doesn't depend on the hardware: moving to a newer Mac later means reinstalling the tools, not changing the code.
+
+## D-009 — No Docker; Supabase Cloud for database and login (approved 2026-12-14)
+
+Docker Desktop could not be installed on this Mac (reported as not supported; the laptop is company-managed). **Docker and all container-based services are removed from local development.** This supersedes D-002 item 3 and D-003.
+
+- **Database and authentication:** a free **Supabase Cloud** project (development), on the owner's personal account. Region nearest to India (Mumbai) for lower latency.
+- **Runs on the Mac:** Next.js app, FastAPI backend, Python worker, FFmpeg, local file storage under `ASSETS_ROOT`.
+- **Rule 8 now reads:** no AI calls and no paid API calls in the foundation phase. Supabase Cloud is the only external service the application talks to.
+- **Supabase CLI** (project dev dependency) is used only for `link`, `migration` and `db push`, none of which need Docker.
+- **Automated database tests** (RLS, immutability, budget functions) run in **GitHub Actions**, where GitHub's Linux servers can start a throwaway Supabase. Nothing runs in Docker on the Mac, and tests never touch the real project.
+
+Consequences and mitigations:
+
+| Consequence | Mitigation |
+|---|---|
+| The app needs internet to reach its database and log in | Accepted. Local files stay readable on disk |
+| Free projects **pause after 7 days of inactivity** | Unpause manually in the Supabase dashboard; data is kept |
+| 500 MB database limit; 2 active free projects | Only metadata goes in the database; large files stay local |
+| Free plan has no downloadable automatic backups | Our own nightly `pg_dump` backup script (1d) is the primary backup; needs a native Intel `pg_dump`, chosen at 1d |
+| Keys exist outside the Mac | `anon` key may be in the browser (RLS protects data); `service_role` key and DB password are backend-only, in `.env`, never committed or pasted in chat |
+
+Limits checked 2026-12-14 against supabase.com/pricing and third-party summaries; re-check before relying on them.
+
+## D-010 — FFmpeg source for Intel Mac (approved and installed 2026-12-14)
+
+ffmpeg.org's download page links to **evermeet.cx** for macOS static builds, which are Intel (x86_64) binaries. Current release: FFmpeg 9.1 (`ffmpeg` and `ffprobe`, about 26 MB each zipped, with GPG signatures). Install to `~/.local/bin` with no admin rights after the owner approves the download.
+
+Installed: FFmpeg 9.1 and ffprobe 9.1 (Intel x86_64 static, unsigned, linked only against macOS system frameworks) in `~/.local/bin`. Download sizes matched the publisher's metadata. The GPG signature was not checked because `gpg` isn't installed. SHA-256: ffmpeg `1e3026f1…46f8c2`, ffprobe `27275907…bf89e75`. Encoders available: libx264 and h264_videotoolbox (hardware). A 1080×1920 test render with AAC audio succeeded.
+
+## D-011 — Simple data screens go through Next.js server code with Row Level Security (1a)
+
+Projects (and later other plain create/edit screens) are read and written by **Next.js server code acting as the logged-in user** with the Supabase publishable key, so Row Level Security decides what each request may see or change. No Supabase key is sent to the browser (no `NEXT_PUBLIC_` variables). **FastAPI** is used where Python is needed: files and FFmpeg, background jobs, budget enforcement and later provider integrations. It verifies the same Supabase login token (ES256, published keys) on every request.
+
+## D-012 — `cryptography` pinned below 49 for Intel Macs (1a)
+
+`cryptography` 49 and later publish no Intel macOS wheels, and building from source needs a Rust toolchain. The backend pins `cryptography>=48.0.1,<49` (the latest Intel build), used only for verifying login tokens. Revisit when moving to a newer Mac or when 48.x stops receiving security fixes.
+
+## D-013 — Single-owner lock in the database (1a)
+
+Besides the dashboard's "Allow new users to sign up" switch being off, a database trigger refuses any new auth account once an owner exists (`private.app_config.allow_new_auth_users = 'false'`). Projects are archived, never deleted (database trigger). The audit log is append-only (database trigger).

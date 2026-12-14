@@ -1,0 +1,19 @@
+{
+  "name": "ai-video-factory",
+  "private": true,
+  "description": "Personal AI-assisted YouTube storytelling video production platform",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:link": "supabase link",
+    "db:new": "supabase migration new",
+    "db:push": "supabase db push --remote",
+    "db:list": "supabase migration list --remote"
+  },
+  "devDependencies": {
+    "supabase": "^3.6.0"
+  }
+}

@@ -1,0 +1,96 @@
+# ------------------------------------------------------------------
+# AI Video Factory: this repository is PUBLIC.
+# Never commit secrets, private media, generated assets or backups.
+# ------------------------------------------------------------------
+
+# --- Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+secrets/
+credentials*.json
+client_secret*.json
+service-account*.json
+token*.json
+*.token
+
+# --- Private media and generated assets (live outside the repo) ---
+assets/
+storage/
+uploads/
+references/
+renders/
+exports/
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.psd
+*.blend
+
+# --- Backups and database dumps ---
+backups/
+*.dump
+*.sql.gz
+*.backup
+*.bak
+
+# --- Supabase local state ---
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+coverage/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# --- OS / editors ---
+.DS_Store
+.AppleDouble
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
