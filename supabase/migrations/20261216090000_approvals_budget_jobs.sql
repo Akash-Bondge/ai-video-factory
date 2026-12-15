@@ -797,3 +797,26 @@ revoke execute on all functions in schema private from public, anon, authenticat
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_edit_workspace(uuid) to authenticated;
 grant execute on function private.month_start() to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Login activity (spec section 13): the app calls this right after a successful sign-in.
+-- Failed attempts are recorded by Supabase Auth's own audit log.
+-- ---------------------------------------------------------------------
+create or replace function public.log_login()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  ws uuid;
+begin
+  if (select auth.uid()) is null then
+    raise exception 'not logged in' using errcode = '42501';
+  end if;
+  select workspace_id into ws from public.workspace_members where user_id = (select auth.uid()) order by created_at limit 1;
+  perform private.write_audit(ws, 'auth.login', 'user', (select auth.uid()), '{}'::jsonb);
+end;
+$$;
+revoke all on function public.log_login() from public, anon, authenticated;
+grant execute on function public.log_login() to authenticated;

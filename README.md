@@ -2,7 +2,7 @@
 
 A personal, low-cost platform for producing original AI-assisted YouTube storytelling videos, from idea to private upload, with full control over versions, approvals, spending and publishing.
 
-**Status:** Phase 1 (Application Foundation and Safety), checkpoint 1b (references, characters, storyboards and scenes with version history)
+**Status:** Phase 1 (Application Foundation and Safety): all checkpoints built; final checks in [docs/phase-1-signoff.md](docs/phase-1-signoff.md)
 
 ## Structure
 
@@ -18,6 +18,9 @@ A personal, low-cost platform for producing original AI-assisted YouTube storyte
 
 - [Requirements v3](docs/requirements-v3.md): the authoritative spec
 - [Decision log](docs/decisions.md): approved changes and clarifications to the spec
+- [Phase 1 sign-off checklist](docs/phase-1-signoff.md)
+- [Backup and restore](docs/backup-and-restore.md)
+- [Security review](docs/security.md)
 - [Phase 1 plan](docs/phase-1-plan.md): the current phase, checkpoints and dependencies
 - [Setup and running](docs/setup.md): how to run the app locally
 

@@ -22,6 +22,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   // One generic message: never reveal whether the email exists.
   if (error) return { error: "Email or password is incorrect." };
+  await supabase.rpc("log_login"); // activity log; a failure here must not block the login
 
   redirect("/");
 }

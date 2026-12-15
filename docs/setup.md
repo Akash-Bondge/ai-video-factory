@@ -34,6 +34,7 @@ Two processes, in two terminals:
 ```bash
 pnpm dev:web   # web app on http://localhost:3100
 pnpm dev:api   # backend on http://localhost:8000 (uploads, file viewing)
+pnpm dev:worker  # background jobs (third terminal)
 ```
 
 Uploaded files are stored in `ASSETS_ROOT` (default `~/AIVideoFactory-Assets`), outside the repository.

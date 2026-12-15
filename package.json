@@ -14,7 +14,10 @@
     "db:list": "supabase migration list --remote",
     "dev:web": "pnpm --filter web dev",
     "dev:api": "uv --directory backend run uvicorn aivf_backend.main:app --port 8000",
-    "dev:worker": "uv --directory backend run python -m aivf_backend.worker"
+    "dev:worker": "uv --directory backend run python -m aivf_backend.worker",
+    "backup": "uv run --no-project --python 3.12 scripts/backup.py",
+    "restore:verify": "uv run --no-project --python 3.12 scripts/restore.py verify",
+    "restore:test": "uv run --no-project --python 3.12 scripts/restore.py test"
   },
   "devDependencies": {
     "supabase": "^3.6.0"

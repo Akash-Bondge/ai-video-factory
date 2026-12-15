@@ -1,7 +1,7 @@
 -- Approvals, budget enforcement, background jobs and asset deletion rules (checkpoint 1c).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(36);
 
 update private.app_config set value = 'true' where key = 'allow_new_auth_users';
 insert into auth.users (id, email, aud, role)
@@ -27,6 +27,9 @@ values ('a5000000-0000-0000-0000-0000000000c1', current_setting('test.ws')::uuid
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
+
+select lives_ok($$ select public.log_login() $$, 'a logged-in user can record a login');
+select ok(exists (select 1 from public.audit_logs where action = 'auth.login'), 'logins appear in the activity log');
 
 -- Approvals
 insert into public.approvals (project_id, stage, subject_type, subject_id, decision, comments)
