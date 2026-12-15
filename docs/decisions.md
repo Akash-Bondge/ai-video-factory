@@ -119,3 +119,7 @@ The backend no longer checks token signatures itself. It sends each token to Sup
 - **Viewing files:** pages load files through a Next.js route (`/media/<id>/<file|thumbnail>`) that checks the session and forwards to the backend; the database decides (via RLS) whether the user may see the file. Range requests work, so videos can be scrubbed.
 - The login token handed to the upload button is the same short-lived session token the Supabase cookie already holds; no other secret reaches the browser.
 - Added `python-multipart` (required by FastAPI for file uploads).
+
+## D-016 — AI generation stays in Phase 4 (2026-12-15)
+
+The owner asked about AI creation (characters, storyboards) after seeing checkpoint 1b, and chose to keep the roadmap order. No AI text, image, video or voice service is connected before Phase 4, and Phase 2 stays manual. Early AI writing help in Phase 2 (Gemini free tier or local Ollama) was offered and declined for now.
