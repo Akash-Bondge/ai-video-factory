@@ -45,6 +45,19 @@ class Db:
         created: list[dict[str, Any]] = resp.json()
         return created[0]
 
+    def update_as_service(self, table: str, match: dict[str, str], changes: dict[str, Any]) -> int:
+        if not self.secret:
+            raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Backend secret key is not configured")
+        resp = self.client.patch(
+            f"{self.base}/{table}",
+            params={k: f"eq.{v}" for k, v in match.items()},
+            json=changes,
+            headers={**self._headers(self.secret, self.secret), "Prefer": "return=representation"},
+        )
+        if resp.status_code != 200:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Database update failed")
+        return len(resp.json())
+
     def editable_workspace(self, user: CurrentUser) -> str:
         rows = self.as_user(
             user, "workspace_members", {"select": "workspace_id,role", "user_id": f"eq.{user.id}"}

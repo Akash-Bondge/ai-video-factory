@@ -13,7 +13,8 @@
     "db:push": "supabase db push --remote",
     "db:list": "supabase migration list --remote",
     "dev:web": "pnpm --filter web dev",
-    "dev:api": "uv --directory backend run uvicorn aivf_backend.main:app --port 8000"
+    "dev:api": "uv --directory backend run uvicorn aivf_backend.main:app --port 8000",
+    "dev:worker": "uv --directory backend run python -m aivf_backend.worker"
   },
   "devDependencies": {
     "supabase": "^3.6.0"

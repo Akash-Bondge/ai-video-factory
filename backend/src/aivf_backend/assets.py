@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import httpx
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Body, Depends, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
 
 from .auth import CurrentUser, current_user, http_client
@@ -199,3 +199,49 @@ def asset_thumbnail(
     storage: Annotated[LocalStorage, Depends(get_storage)],
 ) -> FileResponse:
     return _serve(user, db, storage, asset_id, thumbnail=True)
+
+
+@router.delete("/{asset_id}")
+def delete_asset(
+    asset_id: str,
+    user: Annotated[CurrentUser, Depends(current_user)],
+    db: Annotated[Db, Depends(get_db)],
+    storage: Annotated[LocalStorage, Depends(get_storage)],
+    confirm_title: Annotated[str, Body(embed=True, max_length=200)],
+) -> dict[str, Any]:
+    """Permanently remove a file after the owner typed its title to confirm. The database record is kept."""
+    try:
+        uuid.UUID(asset_id)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found") from exc
+    rows = db.as_user(
+        user,
+        "assets",
+        {"select": "id,workspace_id,title,status,storage_key,thumbnail_key", "id": f"eq.{asset_id}"},
+    )
+    if not rows:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    asset = rows[0]
+    if str(asset["workspace_id"]) != db.editable_workspace(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You cannot delete files in this workspace")
+    if asset["status"] == "deleted":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Already deleted")
+    if confirm_title.strip() != asset["title"].strip():
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "The confirmation text does not match the file title"
+        )
+
+    # Mark first: if removing a file then fails, the worst case is an orphaned file, never a broken record.
+    db.update_as_service("assets", {"id": asset_id}, {"status": "deleted"})
+    removed: list[str] = []
+    for key in (asset["storage_key"], asset["thumbnail_key"]):
+        if not key:
+            continue
+        try:
+            path = storage.path_for(key)
+        except StorageError:
+            continue
+        if path.is_file():
+            path.unlink()
+            removed.append(key)
+    return {"id": asset_id, "deleted": True, "files_removed": len(removed)}

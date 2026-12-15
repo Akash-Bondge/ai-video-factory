@@ -34,8 +34,14 @@ class FakeDb:
                 rows = [r for r in rows if str(r[field]) == params[field].removeprefix("eq.")]
         return rows
 
+    def update_as_service(self, table: str, match: dict[str, str], changes: dict[str, Any]) -> int:
+        rows = [r for r in self.assets if r["id"] == match["id"]]
+        for r in rows:
+            r.update(changes)
+        return len(rows)
+
     def insert_as_service(self, table: str, row: dict[str, Any]) -> dict[str, Any]:
-        row = {**row, "id": f"00000000-0000-0000-0000-{len(self.assets) + 1:012d}"}
+        row = {**row, "id": f"00000000-0000-0000-0000-{len(self.assets) + 1:012d}", "status": "active"}
         self.assets.append(row)
         return row
 
@@ -151,3 +157,19 @@ def test_file_served_with_range(
     assert r.status_code == 206 and len(r.content) == 100
     assert client.get(f"/api/assets/{asset_id}/thumbnail").headers["content-type"] == "image/jpeg"
     assert client.get("/api/assets/not-a-uuid/file").status_code == 404
+
+
+def test_delete_requires_matching_title_then_removes_files(
+    ctx: tuple[TestClient, FakeDb, LocalStorage], samples: dict[str, Path]
+) -> None:
+    client, db, storage = ctx
+    asset_id = upload(client, samples["clip"], "reference_video").json()["id"]
+    row = db.assets[0]
+    files = [storage.path_for(row["storage_key"]), storage.path_for(row["thumbnail_key"])]
+    r = client.request("DELETE", f"/api/assets/{asset_id}", json={"confirm_title": "wrong"})
+    assert r.status_code == 400 and all(f.exists() for f in files)
+    r = client.request("DELETE", f"/api/assets/{asset_id}", json={"confirm_title": row["title"]})
+    assert r.status_code == 200 and r.json()["files_removed"] == 2
+    assert row["status"] == "deleted" and not any(f.exists() for f in files)
+    again = client.request("DELETE", f"/api/assets/{asset_id}", json={"confirm_title": row["title"]})
+    assert again.status_code == 409

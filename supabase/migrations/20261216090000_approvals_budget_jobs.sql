@@ -115,6 +115,24 @@ create trigger approvals_apply after insert on public.approvals
 create trigger approvals_append_only before update or delete on public.approvals
   for each row execute function private.forbid_change();
 
+-- A new scene version needs a fresh review: an approval applies to the version that was reviewed.
+create or replace function private.scene_version_resets_approval()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.version_number > 1 then
+    update public.scenes set approval_status = 'pending_review'
+    where id = new.scene_id and approval_status <> 'pending_review';
+  end if;
+  return new;
+end;
+$$;
+create trigger scene_version_resets_approval after insert on public.scene_versions
+  for each row execute function private.scene_version_resets_approval();
+
 -- ---------------------------------------------------------------------
 -- Providers (only the built-in dummy provider in Phase 1)
 -- ---------------------------------------------------------------------

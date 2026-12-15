@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { type BudgetStatus, budgetLevel, usd } from "@/lib/control";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,14 +17,20 @@ function Stat({ label, value, note }: { label: string; value: string | number; n
 
 export default async function OverviewPage() {
   const supabase = await createClient();
-  const [{ data: projects }, { data: activity }] = await Promise.all([
+  const [{ data: projects }, { data: activity }, { count: pendingScenes }, { data: jobs }, { data: budgetRows }] = await Promise.all([
     supabase.from("projects").select("status"),
     supabase
       .from("audit_logs")
       .select("id, action, entity_type, entity_id, created_at")
       .order("created_at", { ascending: false })
       .limit(10),
+    supabase.from("scenes").select("id", { count: "exact", head: true }).is("archived_at", null).neq("approval_status", "approved"),
+    supabase.from("jobs").select("status").in("status", ["queued", "running", "failed", "blocked"]),
+    supabase.rpc("budget_status"),
   ]);
+  const jobCount = (s: string[]) => (jobs ?? []).filter((j) => s.includes(j.status)).length;
+  const budget = ((budgetRows ?? []) as BudgetStatus[])[0] ?? null;
+  const level = budgetLevel(budget);
 
   const statuses = (projects ?? []).map((p) => p.status as ProjectStatus);
   const active = statuses.filter((s) => s !== "archived");
@@ -35,9 +42,10 @@ export default async function OverviewPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Active projects" value={active.length} />
-        <Stat label="Pending approvals" value="—" note="From checkpoint 1c" />
-        <Stat label="Running / failed jobs" value="—" note="From checkpoint 1c" />
-        <Stat label="Remaining budget" value="—" note="From checkpoint 1c" />
+        <Stat label="Scenes awaiting approval" value={pendingScenes ?? 0} />
+        <Stat label="Running / failed jobs" value={`${jobCount(["queued", "running"])} / ${jobCount(["failed", "blocked"])}`} note="queued+running / failed+blocked" />
+        <Stat label="Remaining budget" value={usd(budget?.remaining_usd)}
+          note={level === "limit" ? "Paid operations blocked" : level === "warning" ? "Approaching the monthly limit" : `of ${usd(budget?.monthly_limit_usd)} this month`} />
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">

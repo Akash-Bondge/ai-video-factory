@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Nav } from "@/components/nav";
+import { storageStatus } from "@/lib/storage";
 import { getUser } from "@/lib/supabase/server";
 import { logout } from "../login/actions";
 
@@ -7,6 +8,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   // The proxy already redirects, but every protected render checks again.
   const user = await getUser();
   if (!user) redirect("/login");
+  const storage = await storageStatus();
 
   return (
     <div className="flex min-h-screen">
@@ -22,7 +24,21 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
           </button>
         </form>
       </aside>
-      <main className="flex-1 p-8">{children}</main>
+      <main className="flex-1 p-8">
+        {storage.level !== "ok" && (
+          <div
+            role="alert"
+            className={`mb-6 rounded-xl border px-4 py-3 text-sm ${
+              storage.level === "critical" ? "border-red-300 bg-red-50 text-red-800" : "border-amber-300 bg-amber-50 text-amber-800"
+            }`}
+          >
+            {storage.level === "critical" ? "Storage critically low" : "Storage running low"}: {storage.freeGb.toFixed(1)} GB free
+            on the disk holding {storage.root} (warning below {storage.warnGb} GB, critical below {storage.criticalGb} GB).
+            Archive or delete unused files, or move assets to an external drive.
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

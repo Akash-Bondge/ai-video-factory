@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ApprovalForm } from "@/components/approval-form";
 import { VersionForm } from "@/components/version-form";
 import { VersionHistory } from "@/components/version-history";
+import { DECISION_STYLE, DECISIONS, type Decision } from "@/lib/control";
 import { SCENE_FIELDS, SCENE_HISTORY_FIELDS, SCENE_STATUSES } from "@/lib/scenes";
 import { createClient } from "@/lib/supabase/server";
 import type { VersionRow } from "@/lib/versions";
@@ -16,7 +18,7 @@ export default async function ScenePage({ params, searchParams }: PageProps<"/st
   if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(sceneId).success) notFound();
   const supabase = await createClient();
   const [{ data: scene }, { data: versions }, { data: chars }] = await Promise.all([
-    supabase.from("scenes").select("id, storyboard_id, position, status, current_version_id, archived_at").eq("id", sceneId).eq("storyboard_id", id).maybeSingle(),
+    supabase.from("scenes").select("id, storyboard_id, position, status, approval_status, current_version_id, archived_at, storyboard:storyboards(project_id)").eq("id", sceneId).eq("storyboard_id", id).maybeSingle(),
     supabase.from("scene_versions").select("*").eq("scene_id", sceneId).order("version_number", { ascending: false }),
     supabase.from("characters").select("id, current:character_versions!characters_current_fk(name)").is("archived_at", null),
   ]);
@@ -47,6 +49,17 @@ export default async function ScenePage({ params, searchParams }: PageProps<"/st
           <button className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm">Set status</button>
         </form>
       </div>
+      <section className="mb-6 rounded-2xl border border-zinc-200 bg-white p-4">
+        <div className="mb-3 flex items-center gap-2 text-sm">
+          <span className="font-semibold">Approval</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${DECISION_STYLE[scene.approval_status as Decision]}`}>
+            {DECISIONS[scene.approval_status as Decision]}
+          </span>
+          <span className="text-xs text-zinc-500">for version {current?.version_number}</span>
+        </div>
+        <ApprovalForm compact projectId={(scene.storyboard as unknown as { project_id: string }).project_id} stage="scene"
+          subjectType="scene" subjectId={sceneId} returnTo={`/storyboards/${id}/scenes/${sceneId}`} />
+      </section>
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <VersionForm key={current?.id} action={saveScene.bind(null, id, sceneId)} fields={SCENE_FIELDS} values={current ?? {}} submitLabel="Save as new version">
           <fieldset>

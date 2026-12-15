@@ -19,6 +19,15 @@
         "pnpm dev:api"
       ],
       "port": 8000
+    },
+    {
+      "name": "aivf-worker",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-lc",
+        "pnpm dev:worker"
+      ],
+      "port": 8010
     }
   ]
 }

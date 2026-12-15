@@ -1,7 +1,8 @@
 export type Asset = {
   id: string;
   kind: string;
-  status: "active" | "rejected" | "archived" | "selected";
+  status: "active" | "rejected" | "archived" | "selected" | "deleted";
+  deleted_at: string | null;
   title: string;
   tags: string[];
   notes: string;

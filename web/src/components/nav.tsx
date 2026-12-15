@@ -9,9 +9,11 @@ export const SECTIONS = [
   { href: "/references", label: "Reference Library", ready: true },
   { href: "/characters", label: "Characters", ready: true },
   { href: "/storyboards", label: "Storyboards & Scenes", ready: true },
-  { href: "/approvals", label: "Review & Approvals", ready: false },
-  { href: "/usage", label: "Usage & Budget", ready: false },
-  { href: "/settings", label: "Settings", ready: false },
+  { href: "/prompts", label: "Prompts & Templates", ready: true },
+  { href: "/approvals", label: "Review & Approvals", ready: true },
+  { href: "/jobs", label: "Jobs", ready: true },
+  { href: "/usage", label: "Usage & Budget", ready: true },
+  { href: "/settings", label: "Settings", ready: true },
 ] as const;
 
 export function Nav() {

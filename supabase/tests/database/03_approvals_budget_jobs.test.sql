@@ -1,7 +1,7 @@
 -- Approvals, budget enforcement, background jobs and asset deletion rules (checkpoint 1c).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(34);
 
 update private.app_config set value = 'true' where key = 'allow_new_auth_users';
 insert into auth.users (id, email, aud, role)
@@ -35,6 +35,10 @@ select is((select approval_status::text from public.scenes where id = 'f0000000-
           'approved', 'approving a scene updates its approval status');
 select is((select reviewer_id::text from public.approvals limit 1), 'aaaaaaaa-0000-0000-0000-0000000000c1',
           'the reviewer is recorded');
+insert into public.scene_versions (scene_id, title) values ('f0000000-0000-0000-0000-0000000000c1', 'v1');
+insert into public.scene_versions (scene_id, title) values ('f0000000-0000-0000-0000-0000000000c1', 'v2');
+select is((select approval_status::text from public.scenes where id = 'f0000000-0000-0000-0000-0000000000c1'),
+          'pending_review', 'saving a new scene version resets its approval');
 select throws_ok($$ insert into public.approvals (project_id, stage, decision) values ('d0000000-0000-0000-0000-0000000000c1', 'script', 'rejected') $$,
                  '23514', null, 'a rejection needs a comment');
 select throws_ok($$ update public.approvals set decision = 'rejected' $$, '42501', null, 'approval records cannot be edited');
