@@ -12,9 +12,11 @@ The app runs on this Mac. The database and login run on Supabase Cloud (see [dec
 
 ## Everyday commands
 
+The web app uses port **3100** (port 3000 is used by another project on this Mac).
+
 | What | Command |
 |---|---|
-| Web app (http://localhost:3000) | `pnpm --filter web dev` |
+| Web app (http://localhost:3100) | `pnpm --filter web dev` |
 | Backend API (http://localhost:8000) | `cd backend && uv run uvicorn aivf_backend.main:app --port 8000` |
 | Backend checks | `cd backend && uv run ruff check . && uv run mypy && uv run pytest` |
 | Web checks | `pnpm --filter web lint && pnpm --filter web exec tsc --noEmit` |

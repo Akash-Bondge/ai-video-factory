@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     storage_warn_gb: int = 50
     storage_critical_gb: int = 20
     # Only the local web app may call the API from a browser.
-    allowed_origins: list[str] = ["http://localhost:3000"]
+    allowed_origins: list[str] = ["http://localhost:3100"]
 
     @property
     def jwks_url(self) -> str:
