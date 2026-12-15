@@ -757,7 +757,7 @@ grant update (enabled, cost_known, manual_review_approved, unit_cost_usd, monthl
 
 create policy "editors insert" on public.jobs for insert to authenticated
   with check ((select private.can_edit_workspace(workspace_id)));
-grant insert (project_id, scene_id, provider_id, kind, label, payload, priority, max_attempts, timeout_seconds,
+grant insert (id, project_id, scene_id, provider_id, kind, label, payload, priority, max_attempts, timeout_seconds,
               idempotency_key, workspace_id)
   on public.jobs to authenticated;
 
