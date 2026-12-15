@@ -21,14 +21,6 @@ class Settings(BaseSettings):
     # Only the local web app may call the API from a browser.
     allowed_origins: list[str] = ["http://localhost:3100"]
 
-    @property
-    def jwks_url(self) -> str:
-        return f"{self.supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json"
-
-    @property
-    def jwt_issuer(self) -> str:
-        return f"{self.supabase_url.rstrip('/')}/auth/v1"
-
 
 @lru_cache
 def get_settings() -> Settings:

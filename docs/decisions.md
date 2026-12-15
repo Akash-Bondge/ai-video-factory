@@ -100,10 +100,14 @@ Installed: FFmpeg 9.1 and ffprobe 9.1 (Intel x86_64 static, unsigned, linked onl
 
 Projects (and later other plain create/edit screens) are read and written by **Next.js server code acting as the logged-in user** with the Supabase publishable key, so Row Level Security decides what each request may see or change. No Supabase key is sent to the browser (no `NEXT_PUBLIC_` variables). **FastAPI** is used where Python is needed: files and FFmpeg, background jobs, budget enforcement and later provider integrations. It verifies the same Supabase login token (ES256, published keys) on every request.
 
-## D-012 — `cryptography` pinned below 49 for Intel Macs (1a)
+## D-012 — ~~`cryptography` pinned below 49 for Intel Macs~~ (superseded by D-014)
 
 `cryptography` 49 and later publish no Intel macOS wheels, and building from source needs a Rust toolchain. The backend pins `cryptography>=48.0.1,<49` (the latest Intel build), used only for verifying login tokens. Revisit when moving to a newer Mac or when 48.x stops receiving security fixes.
 
 ## D-013 — Single-owner lock in the database (1a)
 
 Besides the dashboard's "Allow new users to sign up" switch being off, a database trigger refuses any new auth account once an owner exists (`private.app_config.allow_new_auth_users = 'false'`). Projects are archived, never deleted (database trigger). The audit log is append-only (database trigger).
+
+## D-014 — Supabase verifies login tokens; no `cryptography` dependency (2026-12-15)
+
+The backend no longer checks token signatures itself. It sends each token to Supabase Auth (`GET /auth/v1/user`) and accepts it only if Supabase returns a logged-in user; results are cached for 60 seconds by token hash. This removes PyJWT and `cryptography` (whose last Intel macOS build, 48.x, has published vulnerabilities flagged by Dependabot). Trade-off: one network call per new token, acceptable because the app already depends on Supabase Cloud (D-009). Supersedes D-012.

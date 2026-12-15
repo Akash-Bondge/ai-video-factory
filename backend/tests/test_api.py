@@ -1,8 +1,5 @@
-import time
-
-import jwt
+import httpx
 import pytest
-from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 
 from aivf_backend import auth
@@ -10,40 +7,36 @@ from aivf_backend.config import Settings, get_settings
 from aivf_backend.main import create_app
 
 TEST_URL = "https://example-test.supabase.co"
-PRIVATE_KEY = ec.generate_private_key(ec.SECP256R1())
-OTHER_KEY = ec.generate_private_key(ec.SECP256R1())
+GOOD_TOKEN = "good-token"
+OWNER = {"id": "11111111-1111-1111-1111-111111111111", "email": "owner@example.com", "role": "authenticated"}
 
 
-class FakeJWKClient:
-    """Stands in for Supabase's published keys: no network calls in tests."""
-
-    def get_signing_key_from_jwt(self, token: str):  # noqa: ANN201
-        class Key:
-            key = PRIVATE_KEY.public_key()
-
-        return Key()
+def fake_supabase(request: httpx.Request) -> httpx.Response:
+    """Stands in for Supabase Auth: no network calls in tests."""
+    assert request.url == httpx.URL(f"{TEST_URL}/auth/v1/user")
+    assert request.headers["apikey"] == "publishable-test"
+    token = request.headers["Authorization"].removeprefix("Bearer ")
+    if token == GOOD_TOKEN:
+        return httpx.Response(200, json=OWNER)
+    if token == "anon-token":
+        return httpx.Response(200, json={**OWNER, "role": "anon"})
+    return httpx.Response(401, json={"msg": "invalid JWT"})
 
 
 @pytest.fixture
-def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    settings = Settings(supabase_url=TEST_URL, _env_file=None)  # type: ignore[call-arg]
-    monkeypatch.setattr(auth, "_jwks_client", lambda url: FakeJWKClient())
+def client() -> TestClient:
+    auth._cache.clear()
+    settings = Settings(
+        supabase_url=TEST_URL,
+        supabase_publishable_key="publishable-test",  # type: ignore[arg-type]
+        _env_file=None,  # type: ignore[call-arg]
+    )
     app = create_app()
     app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[auth.http_client] = lambda: httpx.Client(
+        transport=httpx.MockTransport(fake_supabase)
+    )
     return TestClient(app)
-
-
-def make_token(key: ec.EllipticCurvePrivateKey = PRIVATE_KEY, **overrides: object) -> str:
-    claims: dict[str, object] = {
-        "sub": "11111111-1111-1111-1111-111111111111",
-        "email": "owner@example.com",
-        "aud": "authenticated",
-        "role": "authenticated",
-        "iss": f"{TEST_URL}/auth/v1",
-        "exp": int(time.time()) + 300,
-    }
-    claims.update(overrides)
-    return jwt.encode(claims, key, algorithm="ES256")
 
 
 def test_health(client: TestClient) -> None:
@@ -56,28 +49,22 @@ def test_me_requires_token(client: TestClient) -> None:
     assert client.get("/api/me").status_code == 401
 
 
-def test_me_accepts_valid_token(client: TestClient) -> None:
-    r = client.get("/api/me", headers={"Authorization": f"Bearer {make_token()}"})
+def test_me_accepts_token_supabase_accepts(client: TestClient) -> None:
+    r = client.get("/api/me", headers={"Authorization": f"Bearer {GOOD_TOKEN}"})
     assert r.status_code == 200
-    assert r.json() == {"id": "11111111-1111-1111-1111-111111111111", "email": "owner@example.com"}
+    assert r.json() == {"id": OWNER["id"], "email": OWNER["email"]}
 
 
-@pytest.mark.parametrize(
-    "token",
-    [
-        "not-a-jwt",
-        make_token(key=OTHER_KEY),  # wrong signature
-        make_token(exp=int(time.time()) - 10),  # expired
-        make_token(aud="something-else"),  # wrong audience
-        make_token(iss="https://evil.example/auth/v1"),  # wrong issuer
-        make_token(role="anon"),  # not a logged-in user
-    ],
-)
-def test_me_rejects_bad_tokens(client: TestClient, token: str) -> None:
+@pytest.mark.parametrize("token", ["forged-or-expired", "anon-token"])
+def test_me_rejects_tokens_supabase_rejects(client: TestClient, token: str) -> None:
     assert client.get("/api/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
 
 
-def test_hs256_tokens_are_rejected(client: TestClient) -> None:
-    claims = {"sub": "x", "aud": "authenticated", "role": "authenticated"}
-    forged = jwt.encode(claims, "an-hmac-secret-that-is-long-enough-123", algorithm="HS256")
-    assert client.get("/api/me", headers={"Authorization": f"Bearer {forged}"}).status_code == 401
+def test_supabase_unreachable_is_503(client: TestClient) -> None:
+    def down(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("offline")
+
+    client.app.dependency_overrides[auth.http_client] = lambda: httpx.Client(  # type: ignore[attr-defined]
+        transport=httpx.MockTransport(down)
+    )
+    assert client.get("/api/me", headers={"Authorization": "Bearer other"}).status_code == 503
