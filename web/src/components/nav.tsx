@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 export const SECTIONS = [
   { href: "/", label: "Overview", ready: true },
   { href: "/projects", label: "Projects", ready: true },
-  { href: "/references", label: "Reference Library", ready: false },
-  { href: "/characters", label: "Characters", ready: false },
-  { href: "/storyboards", label: "Storyboards & Scenes", ready: false },
+  { href: "/references", label: "Reference Library", ready: true },
+  { href: "/characters", label: "Characters", ready: true },
+  { href: "/storyboards", label: "Storyboards & Scenes", ready: true },
   { href: "/approvals", label: "Review & Approvals", ready: false },
   { href: "/usage", label: "Usage & Budget", ready: false },
   { href: "/settings", label: "Settings", ready: false },

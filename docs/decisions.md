@@ -111,3 +111,11 @@ Besides the dashboard's "Allow new users to sign up" switch being off, a databas
 ## D-014 — Supabase verifies login tokens; no `cryptography` dependency (2026-12-15)
 
 The backend no longer checks token signatures itself. It sends each token to Supabase Auth (`GET /auth/v1/user`) and accepts it only if Supabase returns a logged-in user; results are cached for 60 seconds by token hash. This removes PyJWT and `cryptography` (whose last Intel macOS build, 48.x, has published vulnerabilities flagged by Dependabot). Trade-off: one network call per new token, acceptable because the app already depends on Supabase Cloud (D-009). Supersedes D-012.
+
+## D-015 — Checkpoint 1b design (2026-12-15)
+
+- **Versioning:** each versioned thing (character, scene, style profile, prompt, template) is a small mutable "shell" (order, status, archive flag, pointer to the current version) plus an append-only `*_versions` table. Every save inserts a new version; restore copies an old version into a new one, so nothing is ever overwritten or lost. Database triggers number versions, move the pointer, copy the workspace from the parent (never trusted from the browser) and block edits/deletes of versions.
+- **Files:** uploads go from the browser straight to the FastAPI backend (port 8000) with the user's login token, so large videos are streamed to disk rather than passing through Next.js. The backend checks the real file type with magic bytes + ffprobe (the browser's declared type is ignored), enforces size limits, names files itself, keeps them inside `ASSETS_ROOT`, records SHA-256, skips duplicates, makes a thumbnail with FFmpeg, and only then writes the database row with the secret key. Users cannot create file rows themselves.
+- **Viewing files:** pages load files through a Next.js route (`/media/<id>/<file|thumbnail>`) that checks the session and forwards to the backend; the database decides (via RLS) whether the user may see the file. Range requests work, so videos can be scrubbed.
+- The login token handed to the upload button is the same short-lived session token the Supabase cookie already holds; no other secret reaches the browser.
+- Added `python-multipart` (required by FastAPI for file uploads).

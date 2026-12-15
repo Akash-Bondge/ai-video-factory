@@ -2,7 +2,7 @@
 
 A personal, low-cost platform for producing original AI-assisted YouTube storytelling videos, from idea to private upload, with full control over versions, approvals, spending and publishing.
 
-**Status:** Phase 1 (Application Foundation and Safety), checkpoint 1a. No AI providers are connected.
+**Status:** Phase 1 (Application Foundation and Safety), checkpoint 1b (references, characters, storyboards and scenes with version history)
 
 ## Structure
 

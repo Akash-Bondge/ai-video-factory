@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
+from .assets import router as assets_router
 from .auth import CurrentUser, current_user
 from .config import get_settings
 
@@ -24,8 +25,11 @@ def create_app() -> FastAPI:
         allow_origins=settings.allowed_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH"],
+        expose_headers=["Content-Range", "Accept-Ranges"],
         allow_headers=["Authorization", "Content-Type"],
     )
+
+    app.include_router(assets_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

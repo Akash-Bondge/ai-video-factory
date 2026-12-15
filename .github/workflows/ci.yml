@@ -53,6 +53,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
+      - name: Install FFmpeg (used by upload checks and thumbnails)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .

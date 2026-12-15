@@ -26,3 +26,14 @@ The web app uses port **3100** (port 3000 is used by another project on this Mac
 ## Accounts
 
 There is exactly one login account (the owner), created in the Supabase dashboard. Public sign-up is off in the dashboard, and the database also refuses new accounts (D-013).
+
+## Running the app (from checkpoint 1b)
+
+Two processes, in two terminals:
+
+```bash
+pnpm dev:web   # web app on http://localhost:3100
+pnpm dev:api   # backend on http://localhost:8000 (uploads, file viewing)
+```
+
+Uploaded files are stored in `ASSETS_ROOT` (default `~/AIVideoFactory-Assets`), outside the repository.
