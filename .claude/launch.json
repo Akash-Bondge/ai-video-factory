@@ -13,15 +13,10 @@
     },
     {
       "name": "aivf-api",
-      "runtimeExecutable": "uv",
+      "runtimeExecutable": "/bin/zsh",
       "runtimeArgs": [
-        "--directory",
-        "backend",
-        "run",
-        "uvicorn",
-        "aivf_backend.main:app",
-        "--port",
-        "8000"
+        "-lc",
+        "pnpm dev:api"
       ],
       "port": 8000
     }
