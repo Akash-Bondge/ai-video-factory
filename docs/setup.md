@@ -19,7 +19,7 @@ The web app uses port **3100** (port 3000 is used by another project on this Mac
 | Web app (http://localhost:3100) | `pnpm --filter web dev` |
 | Backend API (http://localhost:8000) | `cd backend && uv run uvicorn aivf_backend.main:app --port 8000` |
 | Backend checks | `cd backend && uv run ruff check . && uv run mypy && uv run pytest` |
-| Web checks | `pnpm --filter web lint && pnpm --filter web exec tsc --noEmit` |
+| Web checks | `pnpm --filter web lint && pnpm --filter web exec tsc --noEmit && pnpm --filter web test` |
 | New migration | `pnpm db:new <name>` |
 | Apply migrations to Supabase | `set -a; . ./.env; set +a; pnpm db:push` (asks for confirmation) |
 

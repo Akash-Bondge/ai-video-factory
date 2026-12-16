@@ -127,3 +127,14 @@ The owner asked about AI creation (characters, storyboards) after seeing checkpo
 ## D-017 — PostgreSQL tools for backups (2026-12-16)
 
 Backups use the official PostgreSQL 17.9 macOS binaries from EDB (universal build, native on Intel), unpacked into `~/.local/pgsql`, with nothing installed system-wide. This resolves the open point from D-009. The binary is signed by Developer ID "EnterpriseDB Corporation". The restore test replays the repository's migrations into a throwaway local server and loads the backed-up data with triggers paused (`session_replication_role = replica`), so history is restored exactly.
+
+## D-018 — Phase 2 design (2026-12-16)
+
+- **Manual only (D-016):** no AI or paid service; nothing new installed. Unit tests use Node's built-in test runner (`node --test`) so no test framework is added.
+- **Research stays separate:** sources and notes are labelled "Research — not original" and are linked to a story concept only as facts used, never copied into the story.
+- **Promote idea → project** is one database function (`promote_idea`), run as the user, idempotent, and it moves the idea's research onto the new project.
+- **Story concept, outline and script** reuse the Phase 1 versioning pattern (shell + append-only versions; restore = new version). Outline beats and script blocks are stored as structured JSON and checked by the database.
+- **Originality gate (spec §21):** approving stage 1 ("Research and story concept") is refused by the database unless the current version of an active concept has a passed originality review as its latest review. Passing requires all three confirmations plus written notes on similar works and differences. A new concept version needs a new review. Reviews are append-only.
+- **Script approval:** approvals now record the exact version reviewed (`subject_version_id`), and saving a new script version resets the script to pending.
+- **Scene breakdown:** `create_scene_breakdown()` refuses unless the script's current version is approved. It checks edit rights, then makes a **new** storyboard (never overwrites) with one scene per scene heading. Narration and dialogue become the scene's script text, descriptions its description, dialogue speakers its characters, and duration = spoken words × 60 ÷ words per minute (default 150, adjustable per script). The storyboard and scene versions link to the script version they came from.
+- **Version compare:** an in-house line diff (longest common subsequence) on a plain-text rendering of the script, so no diff library is added.
