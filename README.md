@@ -2,7 +2,7 @@
 
 A personal, low-cost platform for producing original AI-assisted YouTube storytelling videos, from idea to private upload, with full control over versions, approvals, spending and publishing.
 
-**Status:** Phase 1 (Application Foundation and Safety) built; Phase 2 (Research and Story Development) built, final checks in [docs/phase-2-signoff.md](docs/phase-2-signoff.md)
+**Status:** Phase 1 (Application Foundation and Safety) built; Phase 2 (Research and Story Development) built; Phase 3 (Production Planning) built, final checks in [docs/phase-3-signoff.md](docs/phase-3-signoff.md)
 
 ## Structure
 
@@ -20,7 +20,7 @@ A personal, low-cost platform for producing original AI-assisted YouTube storyte
 - [Decision log](docs/decisions.md): approved changes and clarifications to the spec
 - [Phase 1 sign-off checklist](docs/phase-1-signoff.md)
 - [Phase 2 plan](docs/phase-2-plan.md) and [sign-off checklist](docs/phase-2-signoff.md)
-- [Phase 3 plan](docs/phase-3-plan.md) (approved)
+- [Phase 3 plan](docs/phase-3-plan.md) and [sign-off checklist](docs/phase-3-signoff.md); [provider adapters](docs/provider-adapters.md)
 - [Backup and restore](docs/backup-and-restore.md)
 - [Security review](docs/security.md)
 - [Phase 1 plan](docs/phase-1-plan.md): the current phase, checkpoints and dependencies

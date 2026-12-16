@@ -138,3 +138,14 @@ Backups use the official PostgreSQL 17.9 macOS binaries from EDB (universal buil
 - **Script approval:** approvals now record the exact version reviewed (`subject_version_id`), and saving a new script version resets the script to pending.
 - **Scene breakdown:** `create_scene_breakdown()` refuses unless the script's current version is approved. It checks edit rights, then makes a **new** storyboard (never overwrites) with one scene per scene heading. Narration and dialogue become the scene's script text, descriptions its description, dialogue speakers its characters, and duration = spoken words × 60 ÷ words per minute (default 150, adjustable per script). The storyboard and scene versions link to the script version they came from.
 - **Version compare:** an in-house line diff (longest common subsequence) on a plain-text rendering of the script, so no diff library is added.
+
+## D-019 — Phase 3 design (2026-12-16)
+
+- **Still no AI and no paid service (D-016).** Phase 3 prepares production; nothing is generated and nothing can be spent.
+- **Reference analysis runs in the backend request, not on the job queue.** Jobs belong to a project, and reference videos usually don't. FFmpeg measures a small copy of each frame, so a few minutes of video takes seconds on this Mac. Videos over 30 minutes are refused. Measured: shape, frame rate, cuts and shot lengths (scene score > 0.3), dominant colours from 24 sampled frames. Judgement calls (story, camera, mood) stay manual.
+- **Approvals are tied to exact versions.** Stage 3 (storyboard) and stage 4 (character and style) store the versions reviewed, and the app shows "changed since approval" instead of silently undoing a decision. Approval times use the real clock so decisions keep their order.
+- **Project cast:** only cast characters should appear in a project's scenes. This is reported (scene page, readiness check) rather than blocked, so a script breakdown still works before the cast is set.
+- **Prompt templates** reuse the Phase 1 prompt library and its `{placeholder}` syntax with a fixed list of variables (scene, cast, style). Unknown or empty variables are left in place and flagged, never guessed. A composed prompt records the template version and the style and character versions it was built from, and a later hand edit is noted.
+- **Prices:** entered by hand with the source page and the date checked. An empty price means unknown and blocks readiness; it is never treated as $0. Services can be priced before they are connected. One price per capability is used for estimates.
+- **Provider adapters:** one interface (estimate, submit, poll, fetch_result, cancel) for every future service; only the Dummy adapter exists. See [provider-adapters.md](provider-adapters.md).
+- **Readiness** is a database function with 9 checks (stages 1–4 approved and still current, complete scene instructions, cast membership, reference images, estimate complete, within budget). It only reports.
