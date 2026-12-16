@@ -63,6 +63,20 @@ $$;
 create trigger approvals_zz_storyboard before insert on public.approvals
   for each row execute function private.approvals_storyboard();
 
+-- Decisions are ordered by time; use the real clock so two decisions in one transaction never tie.
+create or replace function private.approvals_timestamp()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.created_at := clock_timestamp();
+  return new;
+end;
+$$;
+create trigger approvals_zzz_timestamp before insert on public.approvals
+  for each row execute function private.approvals_timestamp();
+
 create or replace function public.storyboard_status(p_storyboard uuid)
 returns table (decision public.approval_status, decided_at timestamptz, current boolean, changed_scenes uuid[])
 language sql
