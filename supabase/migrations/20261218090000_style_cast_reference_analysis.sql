@@ -148,7 +148,7 @@ create or replace function private.stage4_snapshot(p_project uuid)
 returns jsonb
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
   select jsonb_build_object(

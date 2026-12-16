@@ -32,7 +32,7 @@ create or replace function private.storyboard_snapshot(p_storyboard uuid)
 returns jsonb
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
 as $$
   select coalesce(jsonb_object_agg(s.id, s.current_version_id order by s.id), '{}'::jsonb)

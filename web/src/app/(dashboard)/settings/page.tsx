@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { storageStatus } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { updateProvider } from "./actions";
@@ -30,7 +31,10 @@ export default async function SettingsPage() {
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold">Providers</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Providers</h2>
+          <Link href="/settings/prices" className="text-sm underline">Prices for cost estimates →</Link>
+        </div>
         <p className="mt-1 text-xs text-zinc-500">Only the built-in dummy provider exists in Phase 1. Real AI providers are added in Phase 4 after their pricing and licence terms are reviewed.</p>
         <div className="mt-2 space-y-3">
           {(providers ?? []).map((p) => <ProviderForm key={p.id} provider={p} action={updateProvider.bind(null, p.id)} />)}

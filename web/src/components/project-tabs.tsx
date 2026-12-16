@@ -6,6 +6,7 @@ const TABS = [
   { key: "story", label: "Story", href: (id: string) => `/projects/${id}/story` },
   { key: "script", label: "Script", href: (id: string) => `/projects/${id}/script` },
   { key: "cast", label: "Style & cast", href: (id: string) => `/projects/${id}/cast` },
+  { key: "production", label: "Production", href: (id: string) => `/projects/${id}/production` },
   { key: "approvals", label: "Approvals", href: (id: string) => `/approvals?project=${id}` },
 ] as const;
 
