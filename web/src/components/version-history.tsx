@@ -8,10 +8,12 @@ type Props = {
   baseHref: string;
   viewing?: number;
   restore: (versionNumber: number) => Promise<void>;
+  /** Query parameter used for viewing, so two histories can share a page. */
+  viewParam?: string;
 };
 
 /** Every saved version, what changed, a read-only view, and restore (which saves a new version). */
-export function VersionHistory({ versions, currentId, fields, baseHref, viewing, restore }: Props) {
+export function VersionHistory({ versions, currentId, fields, baseHref, viewing, restore, viewParam = "v" }: Props) {
   const viewed = versions.find((v) => v.version_number === viewing);
   const before = viewed && versions.find((v) => v.version_number === viewed.version_number - 1);
 
@@ -30,7 +32,7 @@ export function VersionHistory({ versions, currentId, fields, baseHref, viewing,
                   {isCurrent && <span className="ml-2 rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] uppercase text-white">current</span>}
                 </p>
                 <div className="flex gap-3 text-xs">
-                  <Link href={`${baseHref}?v=${v.version_number}`} className="underline">View</Link>
+                  <Link href={`${baseHref}?${viewParam}=${v.version_number}`} className="underline">View</Link>
                   {!isCurrent && (
                     <form action={restore.bind(null, v.version_number)}>
                       <button className="underline">Restore</button>

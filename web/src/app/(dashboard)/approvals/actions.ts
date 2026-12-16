@@ -30,6 +30,10 @@ export async function recordApproval(_prev: ApprovalState, form: FormData): Prom
     subject_type: subject_type || null,
     subject_id: subject_id || null,
   });
+  if (error?.message?.startsWith("originality_review_required")) {
+    return { error: "First record a passed originality review of the current story concept version (Story tab)." };
+  }
+  if (error?.message?.startsWith("script_")) return { error: error.message.split(": ").slice(1).join(": ") || "Not allowed." };
   if (error) return { error: "Could not record the decision." };
   revalidatePath("/approvals");
   revalidatePath(return_to.split("?")[0]);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProjectTabs } from "@/components/project-tabs";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { PROJECT_STATUSES, type Project } from "@/lib/projects";
@@ -42,6 +43,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
           </button>
         </form>
       </div>
+      <ProjectTabs projectId={project.id} active="details" />
 
       <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
         <ProjectForm action={updateProject.bind(null, project.id)} project={project} submitLabel="Save changes" />
