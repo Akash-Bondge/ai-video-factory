@@ -19,14 +19,13 @@ Status as of 2026-12-16. "Built" = code done and covered by automated tests that
 | 13 | View usage and activity logs | Usage & Budget → Activity log | Built; usage needs the 1c migration |
 | 14 | Archive or delete selected assets after confirmation | Reference detail → Delete permanently | Built |
 | 15 | Warns when storage is running low | Banner on every page + Settings | Done (below 50 GB / 20 GB) |
-| 16 | Backup procedures documented | docs/backup-and-restore.md, `pnpm backup` | Written; needs the PostgreSQL 17 tools |
-| 17 | Restore procedure documented **and tested** | `pnpm restore:test` | Written; first test runs after the first backup |
+| 16 | Backup procedures documented | docs/backup-and-restore.md, `pnpm backup` | Done: first backup 2026-12-16 |
+| 17 | Restore procedure documented **and tested** | `pnpm restore:test` | Done: restore test passed 2026-12-16 |
 | 18 | Automated tests running | 70 database checks (pgTAP), 32 backend tests | Done |
 | 19 | GitHub CI working | 4 jobs: secrets, web, backend, database | Done (green) |
 | 20 | API keys and sensitive information protected | docs/security.md | Done |
 
 ## Remaining to close Phase 1
 
-1. Install the PostgreSQL 17 tools (≈344 MB download), run `pnpm backup` and then `pnpm restore:test`, and log the result in backup-and-restore.md.
-2. Walk through the demos: upload a reference video; create a character; edit a scene three times and restore version 1; set a $1 limit, queue three dummy jobs and watch the third get blocked; stop the worker mid-job and see the job recover; approve a stage.
-3. Your sign-off; then Phase 2 (manual story workflow) needs its own plan and approval.
+1. Walk through the demos: upload a reference video; create a character; edit a scene three times and restore version 1; set a $1 limit, queue three dummy jobs and watch the third get blocked; stop the worker mid-job and see the job recover; approve a stage.
+2. Your sign-off; then Phase 2 (manual story workflow) needs its own plan and approval.

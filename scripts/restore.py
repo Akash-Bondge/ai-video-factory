@@ -119,7 +119,14 @@ def test_restore(backup: Path, pg_bin: Path) -> bool:
         started = True
         print("  1/4 Supabase stand-ins (roles, auth schema)")
         psql("-c", AUTH_STUBS)
-        psql("-f", str(backup / "auth_schema.sql"))
+        # Skip Supabase-only column options (pg_attver) and our triggers on auth.users,
+        # which the migrations below recreate.
+        auth_schema = work / "auth_schema.sql"
+        auth_schema.write_text("\n".join(
+            line for line in (backup / "auth_schema.sql").read_text().splitlines()
+            if "SET (pg_attver=" not in line and not line.startswith("CREATE TRIGGER")
+        ))
+        psql("-f", str(auth_schema))
         print("  2/4 Replaying migrations from the repository")
         for migration in sorted((REPO / "supabase" / "migrations").glob("*.sql")):
             psql("-f", str(migration))

@@ -25,7 +25,7 @@ unzip -q postgresql-17.9-1-osx-binaries.zip && rm postgresql-17.9-1-osx-binaries
 ~/.local/pgsql/bin/pg_dump --version
 ```
 
-Nothing is installed system-wide; delete `~/.local/pgsql` to remove it. If macOS blocks the binaries, run `xattr -dr com.apple.quarantine ~/.local/pgsql`.
+Installed 2026-12-16: PostgreSQL 17.9-1, zip SHA-256 `06ffd17198621b93fffab6b5bcf73d8ba972d87328598fadd51133fcaa3ea600`, signed by Developer ID "EnterpriseDB Corporation (26QKX55P9K)". Nothing is installed system-wide; delete `~/.local/pgsql` to remove it. If macOS blocks the binaries, run `xattr -dr com.apple.quarantine ~/.local/pgsql`.
 
 ## Making a backup
 
@@ -88,4 +88,4 @@ Most edits never need a restore: versions are append-only (restore an old versio
 
 | Date | Backup | Result |
 |---|---|---|
-| (pending: first run after the PostgreSQL tools are installed) | | |
+| 2026-12-16 | 20261216T061408Z (27 tables, 2 asset files) | Checksums match; restore into a fresh PostgreSQL 17.9 passed, all row counts equal |

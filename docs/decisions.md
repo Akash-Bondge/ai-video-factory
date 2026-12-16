@@ -123,3 +123,7 @@ The backend no longer checks token signatures itself. It sends each token to Sup
 ## D-016 — AI generation stays in Phase 4 (2026-12-15)
 
 The owner asked about AI creation (characters, storyboards) after seeing checkpoint 1b, and chose to keep the roadmap order. No AI text, image, video or voice service is connected before Phase 4, and Phase 2 stays manual. Early AI writing help in Phase 2 (Gemini free tier or local Ollama) was offered and declined for now.
+
+## D-017 — PostgreSQL tools for backups (2026-12-16)
+
+Backups use the official PostgreSQL 17.9 macOS binaries from EDB (universal build, native on Intel), unpacked into `~/.local/pgsql`, with nothing installed system-wide. This resolves the open point from D-009. The binary is signed by Developer ID "EnterpriseDB Corporation". The restore test replays the repository's migrations into a throwaway local server and loads the backed-up data with triggers paused (`session_replication_role = replica`), so history is restored exactly.
