@@ -1,4 +1,15 @@
-export type Field = { key: string; label: string; long?: boolean; type?: "number" | "select"; options?: string[] };
+export type Field = {
+  key: string;
+  label: string;
+  long?: boolean;
+  /** suggest = free text with suggestions; select = fixed list (labels optional). */
+  type?: "number" | "select" | "suggest" | "checkbox";
+  options?: string[];
+  labels?: Record<string, string>;
+  step?: string;
+  /** Heading shown above this field. */
+  section?: string;
+};
 
 export type VersionRow = Record<string, unknown> & {
   id: string;

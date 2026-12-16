@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { ApprovalForm } from "@/components/approval-form";
+import { DECISION_STYLE, DECISIONS, type Decision } from "@/lib/control";
 import { SCENE_STATUSES } from "@/lib/scenes";
 import { createClient } from "@/lib/supabase/server";
 import { addScene, duplicateScene, moveScene, setSceneArchived, setStoryboardArchived } from "../actions";
@@ -10,21 +12,27 @@ type Scene = {
   position: number;
   status: keyof typeof SCENE_STATUSES;
   archived_at: string | null;
-  current: { title: string; description: string; duration_seconds: string | null; version_number: number } | null;
+  current: { title: string; description: string; duration_seconds: string | null; version_number: number;
+             generation_prompt: string; production_approach: string | null } | null;
 };
+type BoardStatus = { decision: Decision; decided_at: string; current: boolean; changed_scenes: string[] };
 
 export default async function StoryboardPage({ params }: PageProps<"/storyboards/[id]">) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const supabase = await createClient();
-  const [{ data: board }, { data }] = await Promise.all([
+  const [{ data: board }, { data }, { data: status }] = await Promise.all([
     supabase.from("storyboards").select("id, title, notes, archived_at, project:projects(id, name)").eq("id", id).maybeSingle(),
     supabase
       .from("scenes")
-      .select("id, position, status, archived_at, current:scene_versions!scenes_current_fk(title, description, duration_seconds, version_number)")
+      .select("id, position, status, archived_at, current:scene_versions!scenes_current_fk(title, description, duration_seconds, version_number, generation_prompt, production_approach)")
       .eq("storyboard_id", id)
       .order("position"),
+    supabase.rpc("storyboard_status", { p_storyboard: id }),
   ]);
+  const stage = ((status ?? []) as BoardStatus[])[0];
+  const decision: Decision = stage?.decision ?? "pending_review";
+  const changed = new Set(stage?.decision === "approved" ? stage.changed_scenes : []);
   if (!board) notFound();
   const scenes = (data ?? []) as unknown as Scene[];
   const active = scenes.filter((s) => !s.archived_at);
@@ -54,6 +62,20 @@ export default async function StoryboardPage({ params }: PageProps<"/storyboards
         </div>
       </div>
 
+      {project && (
+        <section className="mb-6 rounded-2xl border border-zinc-200 bg-white p-4">
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-semibold">Stage 3 — Storyboard</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${DECISION_STYLE[decision]}`}>{DECISIONS[decision]}</span>
+            {stage?.decision === "approved" && (stage.current
+              ? <span className="text-xs text-green-700">No scene has changed since {new Date(stage.decided_at).toLocaleString()}</span>
+              : <span className="text-xs text-amber-700">{changed.size} scene(s) changed since approval: approve again to confirm</span>)}
+          </div>
+          <ApprovalForm compact projectId={project.id} stage="storyboard" subjectType="storyboard" subjectId={id} returnTo={`/storyboards/${id}`} />
+          <p className="mt-2 text-xs text-zinc-500">A decision records the exact version of every active scene.</p>
+        </section>
+      )}
+
       <ol className="space-y-2">
         {active.map((s, i) => (
           <li key={s.id} className="flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-4">
@@ -64,6 +86,11 @@ export default async function StoryboardPage({ params }: PageProps<"/storyboards
             </Link>
             <div className="text-right text-xs text-zinc-500">
               <p>{SCENE_STATUSES[s.status]}</p>
+              <p className="space-x-1">
+                {!s.current?.generation_prompt && <span className="text-amber-700">no prompt</span>}
+                {!s.current?.production_approach && <span className="text-amber-700">not planned</span>}
+                {changed.has(s.id) && <span className="text-amber-700">changed since approval</span>}
+              </p>
               <p>v{s.current?.version_number}{s.current?.duration_seconds ? ` · ${Number(s.current.duration_seconds)}s` : ""}</p>
             </div>
             <div className="flex gap-1">

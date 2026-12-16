@@ -8,7 +8,9 @@ import { DECISION_STYLE, DECISIONS, type Decision } from "@/lib/control";
 import { SCENE_FIELDS, SCENE_HISTORY_FIELDS, SCENE_STATUSES } from "@/lib/scenes";
 import { createClient } from "@/lib/supabase/server";
 import type { VersionRow } from "@/lib/versions";
-import { restoreScene, saveScene, setSceneStatus } from "../../../actions";
+import { sceneContext } from "@/lib/scene-context";
+import { composeScenePrompt, restoreScene, saveScene, setSceneStatus } from "../../../actions";
+import { PromptComposer } from "./prompt-composer";
 
 type CharacterOption = { id: string; current: { name: string } | null };
 
@@ -26,6 +28,19 @@ export default async function ScenePage({ params, searchParams }: PageProps<"/st
   const all = (versions ?? []) as VersionRow[];
   const current = all.find((x) => x.id === scene.current_version_id) ?? all[0];
   const characters = (chars ?? []) as unknown as CharacterOption[];
+  const [ctx, { data: prompts }] = await Promise.all([
+    current ? sceneContext(supabase, id, current as VersionRow & { character_ids: string[] }) : Promise.resolve(null),
+    supabase.from("prompts").select("id, current:prompt_versions!prompts_current_fk(id, name, body, version_number)").is("archived_at", null)
+      .order("created_at", { ascending: false }),
+  ]);
+  const templates = ((prompts ?? []) as unknown as { current: { id: string; name: string; body: string; version_number: number } | null }[])
+    .flatMap((p) => (p.current ? [p.current] : []));
+  const warnings = [
+    ...(ctx?.notInCast.length ? [`Not in the project cast: ${ctx.notInCast.join(", ")}. Add them on the project's Style & cast tab.`] : []),
+    ...(ctx?.missingImages.length ? [`No reference image yet: ${ctx.missingImages.join(", ")}.`] : []),
+    ...(ctx && !ctx.context.style_version_id ? ["The project has no style profile, so style variables are empty."] : []),
+  ];
+  const promptContext = current?.prompt_context as { template?: string; edited_by_hand?: boolean } | null | undefined;
   const names = new Map(characters.map((c) => [c.id, c.current?.name ?? "Unnamed"]));
   const chosen = new Set((current?.character_ids as string[] | undefined) ?? []);
   // Show character names instead of ids in the history.
@@ -59,6 +74,18 @@ export default async function ScenePage({ params, searchParams }: PageProps<"/st
         </div>
         <ApprovalForm compact projectId={(scene.storyboard as unknown as { project_id: string }).project_id} stage="scene"
           subjectType="scene" subjectId={sceneId} returnTo={`/storyboards/${id}/scenes/${sceneId}`} />
+      </section>
+      <section className="mb-6 rounded-2xl border border-zinc-200 bg-white p-4">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-semibold">Compose prompt from a template</h2>
+          {promptContext?.template && (
+            <span className="text-xs text-zinc-500">Current prompt built from {promptContext.template}{promptContext.edited_by_hand ? ", then edited by hand" : ""}</span>
+          )}
+        </div>
+        {ctx && current && (
+          <PromptComposer key={String(current.id)} action={composeScenePrompt.bind(null, id, sceneId)} templates={templates}
+            values={ctx.values} negative={String(current.negative_prompt ?? "")} warnings={warnings} />
+        )}
       </section>
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <VersionForm key={current?.id} action={saveScene.bind(null, id, sceneId)} fields={SCENE_FIELDS} values={current ?? {}} submitLabel="Save as new version">

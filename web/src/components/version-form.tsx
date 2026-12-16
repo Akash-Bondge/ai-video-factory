@@ -21,24 +21,41 @@ export function VersionForm({
   return (
     <form action={formAction} className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
       {fields.map((f) => (
-        <label key={f.key} className="block text-sm font-medium">
-          {f.label}
-          {f.type === "select" ? (
-            <select name={f.key} defaultValue={String(values[f.key] ?? f.options?.[0] ?? "")} className={input}>
-              {f.options?.map((o) => <option key={o} value={o}>{o}</option>)}
-            </select>
-          ) : f.long ? (
-            <textarea name={f.key} rows={3} defaultValue={String(values[f.key] ?? "")} className={input} />
+        <div key={f.key}>
+          {f.section && <h3 className="mb-2 mt-2 border-t border-zinc-100 pt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">{f.section}</h3>}
+          {f.type === "checkbox" ? (
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" name={f.key} defaultChecked={Boolean(values[f.key])} />
+              {f.label}
+            </label>
           ) : (
-            <input
-              name={f.key}
-              type={f.type === "number" ? "number" : "text"}
-              step={f.type === "number" ? "0.1" : undefined}
-              defaultValue={values[f.key] === null || values[f.key] === undefined ? "" : String(values[f.key])}
-              className={input}
-            />
+            <label className="block text-sm font-medium">
+              {f.label}
+              {f.type === "select" ? (
+                <select name={f.key} defaultValue={String(values[f.key] ?? f.options?.[0] ?? "")} className={input}>
+                  {f.options?.map((o) => <option key={o} value={o}>{f.labels?.[o] ?? o}</option>)}
+                </select>
+              ) : f.long ? (
+                <textarea name={f.key} rows={3} defaultValue={String(values[f.key] ?? "")} className={input} />
+              ) : (
+                <input
+                  name={f.key}
+                  type={f.type === "number" ? "number" : "text"}
+                  step={f.type === "number" ? (f.step ?? "0.1") : undefined}
+                  min={f.type === "number" ? 0 : undefined}
+                  list={f.type === "suggest" ? `${f.key}-suggestions` : undefined}
+                  defaultValue={values[f.key] === null || values[f.key] === undefined ? "" : String(values[f.key])}
+                  className={input}
+                />
+              )}
+              {f.type === "suggest" && (
+                <datalist id={`${f.key}-suggestions`}>
+                  {f.options?.map((o) => <option key={o} value={o} />)}
+                </datalist>
+              )}
+            </label>
           )}
-        </label>
+        </div>
       ))}
       {children}
       <label className="block text-sm font-medium">
