@@ -21,6 +21,6 @@
 
 ## Still to do
 
-- [ ] Apply the three Phase 2 migrations to Supabase (needs the owner's approval)
+- [x] Apply the three Phase 2 migrations to Supabase (approved by the owner and applied 2026-12-16; visitors get 401 on all 10 new tables)
 - [ ] Owner walkthrough: idea → research → promote → concept → outline → originality review → approve stage 1 → script → approve → scene breakdown
 - [ ] Owner sign-off, then Phase 3 planning
