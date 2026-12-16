@@ -13,7 +13,7 @@ const Input = z
     stage: z.enum(Object.keys(APPROVAL_STAGES) as [keyof typeof APPROVAL_STAGES]),
     decision: z.enum(Object.keys(DECISIONS) as [keyof typeof DECISIONS]),
     comments: z.string().trim().max(5000),
-    subject_type: z.enum(["", "scene", "character", "storyboard"]).default(""),
+    subject_type: z.enum(["", "scene", "character", "storyboard", "script"]).default(""),
     subject_id: z.union([z.literal(""), z.uuid()]).default(""),
     return_to: z.string().regex(/^\/[A-Za-z0-9/_?=&-]*$/).default("/approvals"),
   })

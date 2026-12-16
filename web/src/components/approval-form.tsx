@@ -7,7 +7,7 @@ import { DECISIONS } from "@/lib/control";
 type Props = {
   projectId: string;
   stage: string;
-  subjectType?: "scene" | "character" | "storyboard";
+  subjectType?: "scene" | "character" | "storyboard" | "script";
   subjectId?: string;
   returnTo: string;
   compact?: boolean;
