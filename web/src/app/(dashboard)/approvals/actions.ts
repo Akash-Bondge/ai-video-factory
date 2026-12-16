@@ -33,7 +33,9 @@ export async function recordApproval(_prev: ApprovalState, form: FormData): Prom
   if (error?.message?.startsWith("originality_review_required")) {
     return { error: "First record a passed originality review of the current story concept version (Story tab)." };
   }
-  if (error?.message?.startsWith("script_")) return { error: error.message.split(": ").slice(1).join(": ") || "Not allowed." };
+  // Database rules raise "rule_name: explanation"; show the explanation.
+  const rule = error?.message?.match(/^[a-z0-9_]+: (.+)$/);
+  if (rule) return { error: rule[1].charAt(0).toUpperCase() + rule[1].slice(1) + "." };
   if (error) return { error: "Could not record the decision." };
   revalidatePath("/approvals");
   revalidatePath(return_to.split("?")[0]);

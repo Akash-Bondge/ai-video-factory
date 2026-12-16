@@ -10,6 +10,7 @@ export const SECTIONS = [
   { href: "/research", label: "Research", ready: true },
   { href: "/references", label: "Reference Library", ready: true },
   { href: "/characters", label: "Characters", ready: true },
+  { href: "/styles", label: "Style Profiles", ready: true },
   { href: "/storyboards", label: "Storyboards & Scenes", ready: true },
   { href: "/prompts", label: "Prompts & Templates", ready: true },
   { href: "/approvals", label: "Review & Approvals", ready: true },

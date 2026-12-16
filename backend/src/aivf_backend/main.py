@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
+from .analysis import router as analysis_router
 from .assets import router as assets_router
 from .auth import CurrentUser, current_user
 from .config import get_settings
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(assets_router)
+    app.include_router(analysis_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

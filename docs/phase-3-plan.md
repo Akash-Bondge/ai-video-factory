@@ -1,6 +1,6 @@
 # Phase 3 plan — Production Planning
 
-**Status:** draft, waiting for the owner's approval
+**Status:** approved by the owner 2026-12-16
 **Spec:** requirements-v3 §6 (reference video analysis), §7 Modules 4 and 5, §9, §11, §12, §17 Phase 3
 **Rule from D-002 / D-016:** still **no AI service and no paid API**. Phase 3 prepares everything a generator will need; nothing is generated until Phase 4. Cost: **$0**. No new dependencies (FFmpeg is already installed).
 
