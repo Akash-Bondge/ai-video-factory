@@ -1,6 +1,6 @@
 # Phase 2 plan — Research and Story Development
 
-**Status:** draft for approval (2026-12-16)
+**Status:** approved by the owner 2026-12-16
 **Spec:** requirements-v3 §7 Modules 2 and 3, §9, §17 Phase 2, §21
 **Rule from D-002 / D-016:** Phase 2 is **manual only**. No AI text, image, video or voice service is connected. Cost: **$0** (no new services or paid APIs).
 
