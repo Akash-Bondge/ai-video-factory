@@ -21,7 +21,7 @@
 
 ## Still to do
 
-- [ ] Apply the three Phase 3 migrations to Supabase (needs the owner's approval)
+- [x] Apply the three Phase 3 migrations to Supabase (approved by the owner and applied 2026-12-16; visitors get 401 on the new tables and functions)
 - [ ] Upload 2–3 reference videos and try the analysis (spec §6: review them before choosing a visual provider in Phase 4)
 - [ ] Owner walkthrough: style profile → project style and cast → approve stage 4 → scene instructions → compose prompts → approve storyboard → prices → Production tab
 - [ ] Owner sign-off, then Phase 4 planning (the first phase that can connect a paid service)
